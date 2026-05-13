@@ -1,0 +1,114 @@
+# Handwritten Digit Recognition · Deep Learning
+
+A complete CNN-based handwritten digit recognizer built with TensorFlow/Keras and served via a Flask web application.
+
+## Features
+- **CNN Model** — 3-block convolutional network with BatchNorm, Dropout, and Data Augmentation
+- **~99.2% accuracy** on MNIST test set
+- **Flask Web App** — Draw digits in browser, get instant predictions
+- **CLI Predictor** — Run inference on any image file
+- **Training History** — Accuracy/loss plots saved automatically
+
+---
+
+## Project Structure
+
+```
+digit-recognition/
+├── train.py          ← Train the CNN on MNIST
+├── app.py            ← Flask web server
+├── predict.py        ← CLI prediction on image files
+├── requirements.txt  ← Python dependencies
+├── templates/
+│   └── index.html    ← Web UI (dark theme, draw pad, prob grid)
+└── model/            ← Created after training
+    ├── digit_cnn.h5         ← Saved model weights
+    └── training_history.png ← Accuracy/loss curves
+```
+
+---
+
+## Quick Start
+
+### 1. Install dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Train the model
+```bash
+python train.py
+```
+This downloads MNIST automatically, trains for up to 20 epochs (early stopping), and saves `model/digit_cnn.h5`. Takes ~2 min on CPU, ~30 sec on GPU.
+
+### 3. Run the web app
+```bash
+python app.py
+```
+Open **http://localhost:5000** in your browser. Draw a digit and click **Predict**.
+
+### 4. Predict from an image file (CLI)
+```bash
+python predict.py path/to/digit.png --show
+```
+
+---
+
+## Model Architecture
+
+```
+Input (28×28×1)
+  │
+  ├── Conv2D(32, 3×3, ReLU) → BatchNorm
+  ├── Conv2D(32, 3×3, ReLU) → BatchNorm → MaxPool(2×2) → Dropout(0.25)
+  │
+  ├── Conv2D(64, 3×3, ReLU) → BatchNorm
+  ├── Conv2D(64, 3×3, ReLU) → BatchNorm → MaxPool(2×2) → Dropout(0.25)
+  │
+  ├── Conv2D(128, 3×3, ReLU) → BatchNorm → MaxPool(2×2) → Dropout(0.25)
+  │
+  ├── Flatten
+  ├── Dense(256, ReLU) → BatchNorm → Dropout(0.5)
+  └── Dense(10, Softmax) → Prediction
+```
+
+**Training config:** Adam optimizer, lr=1e-3, batch=64, ReduceLROnPlateau, EarlyStopping.
+
+---
+
+## Dataset
+
+- **MNIST** — 60,000 training + 10,000 test 28×28 grayscale images (0–9)
+- Auto-downloaded by TensorFlow on first `train.py` run
+- Data augmentation: random rotation (±8°), zoom (±8%), translation (±8%)
+
+---
+
+## API Endpoints (Flask)
+
+| Method | Route       | Description                        |
+|--------|-------------|------------------------------------|
+| GET    | `/`         | Web UI                             |
+| POST   | `/predict`  | JSON `{image: base64}` → prediction|
+| GET    | `/health`   | Server status + model loaded check |
+
+---
+
+## GitHub References
+
+| Repo | Approach | Accuracy |
+|------|----------|----------|
+| [anujdutt9/Handwritten-Digit-Recognition-using-Deep-Learning](https://github.com/anujdutt9/Handwritten-Digit-Recognition-using-Deep-Learning) | KNN + SVM + CNN | ~99% |
+| [chandan450/MNIST-Handwritten-Digit-Classification](https://github.com/chandan450/MNIST-Handwritten-Digit-Classification) | 5-layer CNN | **99.51%** |
+| [Joy2469/Deep-Learning-MNIST---Handwritten-Digit-Recognition](https://github.com/Joy2469/Deep-Learning-MNIST---Handwritten-Digit-Recognition) | CNN + Cross-Val | 99.13% |
+| [aakashjhawar/handwritten-digit-recognition](https://github.com/aakashjhawar/handwritten-digit-recognition) | Feedforward NN | ~98% |
+| [shubham99bisht/Handwritten-digit-recognition-MNIST](https://github.com/shubham99bisht/Handwritten-digit-recognition-MNIST) | CNN + Live Camera | ~99% |
+
+---
+
+## Requirements
+
+- Python 3.8+
+- TensorFlow 2.12+
+- Flask 3.0+
+- Pillow, NumPy, Matplotlib
